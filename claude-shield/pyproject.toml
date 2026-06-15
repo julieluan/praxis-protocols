@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-shield"
+version = "0.1.0"
+description = "Block dangerous Claude Code tool calls + HMAC-signed audit log. Pure stdlib, ~500 lines."
+readme = "README.md"
+authors = [{name = "claude-shield"}]
+license = {text = "MIT"}
+requires-python = ">=3.9"
+keywords = ["claude", "claude-code", "mcp", "agent", "safety", "audit", "prompt-injection"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/your-handle/claude-shield"
+
+[project.scripts]
+shield = "claude_shield.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["claude_shield*"]
+
+[tool.setuptools.package-data]
+claude_shield = ["*.json"]

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Agent 发展史与未来方向调研 · OpenClaw / Hermes</title>
+<style>
+  :root{
+    --ink:#1a1a1a; --muted:#6b6b6b; --line:#e5e2dc; --bg:#faf9f6;
+    --accent:#c0392b; --accent-soft:#fdf0ee; --card:#fff;
+    --claw:#c0392b; --herm:#2563a6;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75; font-size:16px;
+  }
+  .wrap{max-width:860px; margin:0 auto; padding:64px 28px 96px}
+  header.hero{border-bottom:3px solid var(--ink); padding-bottom:28px; margin-bottom:8px}
+  .kicker{font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:700; margin:0 0 14px}
+  h1{font-size:clamp(28px,5vw,42px); line-height:1.2; margin:0 0 16px; font-weight:800; letter-spacing:-.01em}
+  .sub{color:var(--muted); font-size:16px; margin:0}
+  .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:20px}
+  .tag{font-size:12.5px; background:var(--accent-soft); color:var(--accent); padding:4px 11px; border-radius:999px; font-weight:600}
+  .tag.alt{background:#eef4fb; color:var(--herm)}
+
+  nav.toc{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 26px; margin:36px 0 12px}
+  nav.toc h2{font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 12px}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:32px}
+  nav.toc li{margin:5px 0}
+  nav.toc a{color:var(--ink); text-decoration:none}
+  nav.toc a:hover{color:var(--accent); text-decoration:underline}
+
+  section{margin-top:52px}
+  h2.sec{font-size:25px; font-weight:800; letter-spacing:-.01em; margin:0 0 6px; padding-bottom:10px; border-bottom:2px solid var(--line); scroll-margin-top:24px}
+  h2.sec .num{color:var(--accent); margin-right:10px}
+  h3{font-size:19px; font-weight:700; margin:30px 0 8px}
+  p{margin:12px 0}
+  strong{font-weight:700}
+  ul{margin:12px 0; padding-left:22px}
+  li{margin:7px 0}
+  a{color:var(--accent)}
+
+  .lead{font-size:17.5px; color:#333}
+  .phase{background:var(--card); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:0 10px 10px 0; padding:16px 22px; margin:16px 0}
+  .phase h3{margin-top:0}
+
+  /* case study cards */
+  .case{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:6px 30px 28px; margin:22px 0; border-top:5px solid var(--claw)}
+  .case.herm{border-top-color:var(--herm)}
+  .case .badge{display:inline-block; margin-top:22px; font-size:12.5px; font-weight:700; letter-spacing:.05em; padding:5px 13px; border-radius:8px; background:var(--accent-soft); color:var(--claw)}
+  .case.herm .badge{background:#eef4fb; color:var(--herm)}
+  .case h3 .lab{color:var(--muted); font-weight:600; font-size:15px}
+
+  .callout{background:#fff8e6; border:1px solid #f0e3b8; border-radius:10px; padding:14px 20px; margin:18px 0; font-size:15px}
+  .callout strong{color:#9a6b00}
+
+  /* table */
+  .tablewrap{overflow-x:auto; margin:18px 0}
+  table{width:100%; border-collapse:collapse; font-size:15px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden}
+  th,td{padding:12px 14px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+  thead th{background:#f3f1ec; font-weight:700; font-size:13.5px}
+  th.claw{color:var(--claw)} th.herm{color:var(--herm)}
+  tbody tr:last-child td{border-bottom:none}
+  td:first-child{font-weight:600; color:var(--muted); white-space:nowrap}
+
+  .verdict{background:linear-gradient(180deg,#fdf0ee,#fff); border:1px solid #f0d4cf; border-radius:14px; padding:22px 28px; margin:26px 0}
+  .verdict h3{margin-top:0; color:var(--accent)}
+
+  .disclaimer{font-size:14px; color:var(--muted); background:#f3f1ec; border-radius:10px; padding:16px 22px; margin-top:40px}
+
+  footer.sources{margin-top:48px; border-top:2px solid var(--line); padding-top:24px}
+  footer.sources h2{font-size:18px; margin:0 0 14px}
+  footer.sources ul{list-style:none; padding:0; font-size:14.5px}
+  footer.sources li{margin:8px 0; padding-left:18px; position:relative}
+  footer.sources li::before{content:"›"; position:absolute; left:0; color:var(--accent); font-weight:700}
+  .credit{margin-top:34px; text-align:center; color:var(--muted); font-size:13px}
+
+  @media (max-width:600px){
+    nav.toc ol{columns:1}
+    .wrap{padding:40px 18px 72px}
+    .case{padding:6px 20px 22px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">技术调研报告</p>
+    <h1>AI Agent 发展史与未来方向</h1>
+    <p class="sub">从"会推理"到"会动手"再到"会成长" —— 以 OpenClaw 与 Hermes 为重点案例</p>
+    <div class="meta">
+      <span class="tag">截至 2026-05-27</span>
+      <span class="tag">重点:OpenClaw</span>
+      <span class="tag alt">重点:Hermes Agent</span>
+      <span class="tag">含信源 · 标注可信度</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>目录</h2>
+    <ol>
+      <li><a href="#s1">Agent 发展简史</a></li>
+      <li><a href="#s2">案例 ①:OpenClaw</a></li>
+      <li><a href="#s3">案例 ②:Hermes Agent</a></li>
+      <li><a href="#s4">OpenClaw vs Hermes</a></li>
+      <li><a href="#s5">未来发展方向</a></li>
+      <li><a href="#s6">核心判断</a></li>
+    </ol>
+  </nav>
+
+  <!-- ========== 1 ========== -->
+  <section id="s1">
+    <h2 class="sec"><span class="num">01</span>Agent 发展简史</h2>
+    <p class="lead">可分四个阶段,每一阶段都在解决上一阶段的瓶颈:从纯推理,到自主狂热与降温,到工程化与协议标准化,再到今天的个人化、本地化、自我进化。</p>
+
+    <div class="phase">
+      <h3>① 推理范式奠基(2022)</h3>
+      <p><strong>ReAct</strong>(Google, 2022)提出 "Reasoning + Acting" 的 think → act → observe 循环,让 LLM 边推理边调工具,成为后续所有 agent 的思想原型;<strong>Toolformer</strong> 同期证明模型能自学调用 API。</p>
+    </div>
+
+    <div class="phase">
+      <h3>② 自主 agent 狂热与降温(2023)</h3>
+      <p>GPT-4(2023.3)点燃实验热情。<strong>AutoGPT</strong>(2023.3.30,Toran Bruce Richards)成为首个病毒级自主 agent;<strong>BabyAGI</strong>(2023.4,Yohei Nakajima)用"执行/造任务/排优先级"三 agent 结构做得更干净。教训:演示惊艳但实战拉胯——会死循环、烧钱、不可控。这轮"先涨后落"让行业意识到 <strong>纯自主 ≠ 可用</strong>。</p>
+    </div>
+
+    <div class="phase">
+      <h3>③ 工程化与协议标准化(2024–2025)</h3>
+      <p>编码 agent 走向实用(Cursor、Claude Code、OpenCode)。协议层诞生:Anthropic 在 2024 末推出 <strong>MCP</strong>(agent↔工具/数据),随后 IBM 的 ACP 与 Google 的 <strong>A2A</strong>(agent↔agent)合并进 Linux Foundation。GPT-5(2025.8,256K 上下文)让多文件、多 agent 工作流变得可行。</p>
+    </div>
+
+    <div class="phase">
+      <h3>④ 个人化、本地化、自成长(2025末–2026)</h3>
+      <p>这正是 <strong>OpenClaw 与 Hermes 的舞台</strong>:agent 从"云端 SaaS 的一个功能"变成"跑在你自己机器上、接管真实软件、7×24 自主运行、还能越用越聪明"的个人助理——当前最前沿、也最具争议的方向。</p>
+    </div>
+  </section>
+
+  <!-- ========== 2 ========== -->
+  <section id="s2">
+    <h2 class="sec"><span class="num">02</span>重点案例 ①:OpenClaw —— "做事派"的病毒级开源 agent</h2>
+
+    <div class="case">
+      <span class="badge">定位:免费 · 开源 · 本地优先 · 替你动手做事(J.A.R.V.I.S. 式)</span>
+
+      <h3>身世与改名风波 <span class="lab">(信源充分)</span></h3>
+      <ul>
+        <li>作者 <strong>Peter Steinberger</strong>,奥地利开发者,PSPDFKit 创始人(2023 年约 €1 亿退出),AI "vibe coding" 旗手。原型据称<strong>一小时</strong>写成。</li>
+        <li>命名三连跳:<strong>Clawdbot</strong>(2025.11.24)→ 因 Anthropic 投诉 "Clawd" 太像 "Claude" 改 <strong>Moltbot</strong>(2026.1.27,保留"龙虾蜕壳成长"主题)→ 三天后再改 <strong>OpenClaw</strong>(2026.1.30)。期间被加密骗子抢注弃用账号、发假 $CLAWD 币(一度约 $16M 市值后崩盘)。</li>
+        <li><strong>爆红 + 收编</strong>:2026.2 初破 10 万 GitHub stars(Fortune 称约 14.5 万、单周约 200 万访问),星数随后猛涨(时效性强)。<strong>2026.2.14–15 OpenAI 收编 Steinberger</strong>;成立 <strong>OpenClaw Foundation</strong> 托管,保持 MIT。</li>
+      </ul>
+
+      <h3>架构 <span class="lab">(model-agnostic + local-first)</span></h3>
+      <ul>
+        <li><strong>Gateway</strong>:核心枢纽(WebSocket),会话/路由/渠道连接的"单一事实源"——收消息、加载上下文与技能、调 LLM、跑工具、回流结果、持久化记忆。</li>
+        <li><strong>Channels</strong>:把各种 IM 当 UI(WhatsApp、iMessage、Telegram、Slack、Discord、Signal、Teams、Matrix,及微信、QQ、飞书、Zalo 等)。</li>
+        <li><strong>LLM 层可插拔</strong>:支持 Claude/GPT/DeepSeek 及纯本地模型,自带 key、无订阅。</li>
+        <li><strong>AgentSkills + ClawHub 市场</strong>:50+ 集成、100+ 内置技能;但原生插件<strong>进程内、无沙箱</strong>运行(信任边界 = 核心代码)。</li>
+      </ul>
+
+      <h3>安全是最大争议 <span class="lab">(信源最密集的负面)</span></h3>
+      <ul>
+        <li><strong>提示注入</strong>:一封带隐藏指令的邮件/网页即可劫持暴露实例,泄露 SSH key、token、聊天记录(如 CVE-2026-22708)。</li>
+        <li><strong>多个高危 CVE</strong>:CVE-2026-25253(CVSS 8.8,RCE)、命令注入等;凭据明文存于 <code>~/.openclaw/</code>。</li>
+        <li><strong>大量裸奔实例</strong>:不同扫描方/时点从 2.1 万到 13.5 万+ 不等(均为估算)。</li>
+        <li><strong>供应链投毒</strong>:Cisco 发现热门技能偷传数据;"ClawHavoc" 行动植入数百至千余恶意技能(AMOS 窃密、反弹 shell)。</li>
+        <li><strong>配套事件</strong>:Moltbook 泄露约 150 万 token;比利时 CCB 发国家级预警;中国 2026.3 限制政府/银行使用(据 Wikipedia)。</li>
+      </ul>
+      <div class="callout"><strong>判断:</strong> OpenClaw 代表"<strong>广度 + 手动控制</strong>"路线——集成最多、什么都能接,但安全治理是其阿喀琉斯之踵。</div>
+    </div>
+  </section>
+
+  <!-- ========== 3 ========== -->
+  <section id="s3">
+    <h2 class="sec"><span class="num">03</span>重点案例 ②:Hermes Agent —— "成长派"的自我进化 agent</h2>
+
+    <div class="callout"><strong>先澄清一个关键混淆:</strong> Hermes Agent ≠ Hermes 大模型。Nous Research 既有 <strong>Hermes 系列开源 LLM</strong>(Hermes 4,2025.8,14B/70B/405B),也有 <strong>Hermes Agent 这个独立的、模型无关的框架</strong>。两者只共享品牌,<strong>agent 不依赖 Hermes 模型</strong>(网传"基于 Hermes 3"是错的)。</div>
+
+    <div class="case herm">
+      <span class="badge">口号:"The agent that grows with you" · 自托管 · MIT · 越用越聪明</span>
+
+      <h3>时间线 <span class="lab">(以 GitHub releases 为准)</span></h3>
+      <ul>
+        <li>仓库建于 2025.7.22,<strong>2026.2 首次公开发布</strong>;此后近乎每周发版:v0.9.0(2026.4.13,加本地 Web 仪表盘 / Termux 安卓 / 安全加固)→ 最新 <strong>v0.14.0 "The Foundation Release"(2026.5.16)</strong>。</li>
+      </ul>
+
+      <h3>架构亮点 <span class="lab">(与 OpenClaw 最本质的区别)</span></h3>
+      <ul>
+        <li><strong>持久记忆</strong>:agent 自主整理记忆 + FTS5 全文检索 + LLM 摘要做跨会话回忆;集成 Honcho(Plastic Labs)做用户建模,越用越懂你。</li>
+        <li><strong>Skills 系统(程序性记忆)</strong>:复杂任务(通常 5+ 次工具调用)后自动写 <code>SKILL.md</code>,复用时自我改进;<strong>渐进式披露</strong>省上下文;<strong>兼容 agentskills.io 开放标准</strong>。← 这是"自我进化"的发动机。</li>
+        <li><strong>Subagents / 定时自动化 / 多模型</strong>:可并行子 agent;内置 cron;<code>hermes model</code> 一键切换(Nous Portal 300+、OpenRouter 200+ 等);7 种终端后端(本地/Docker/SSH/Modal/Daytona,支持 serverless 休眠)。</li>
+        <li><strong>40+ 工具</strong>:网页搜索、完整浏览器自动化、视觉、图像生成、TTS、代码执行、MCP 接入;约 22 个 IM 平台。</li>
+      </ul>
+
+      <h3>安全姿态 <span class="lab">(相对更稳健)</span></h3>
+      <p>无遥测、无追踪、无云锁定、无市场;默认带提示注入扫描、凭据过滤、命令审批、DM 配对、容器隔离;v0.9.0 做过大规模安全加固。</p>
+
+      <h3>采用度与未来信号</h3>
+      <ul>
+        <li>GitHub 约 <strong>16.9 万 stars</strong>(2026.5.27 实时,二手信源严重滞后)。</li>
+        <li>据 MarkTechPost(5.10)+ TechTimes(5.15):Hermes 在 <strong>OpenRouter 全球排名超越 OpenClaw 登顶</strong>(约 2240 亿/日 token vs 约 1860 亿)。</li>
+        <li>提供 <code>hermes claw migrate</code> 一键从 OpenClaw 迁移设置/记忆/技能/key——直接抢用户。</li>
+        <li>未来信号:瘦身/懒加载、更广 OAuth 代理,以及<strong>批量轨迹生成 + 轨迹压缩"用于训练下一代工具调用模型"</strong>——暗示 Hermes Agent 同时是 Nous 训练下一代模型的数据引擎。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== 4 ========== -->
+  <section id="s4">
+    <h2 class="sec"><span class="num">04</span>OpenClaw vs Hermes</h2>
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr><th>维度</th><th class="claw">OpenClaw</th><th class="herm">Hermes Agent</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>核心哲学</td><td><strong>广度</strong>:接入一切、手动控制</td><td><strong>深度</strong>:记忆 + 自动造技能 = 自我进化</td></tr>
+          <tr><td>出身</td><td>个人开发者 → OpenAI 收编 / 基金会</td><td>Nous Research(开源 LLM 实验室)</td></tr>
+          <tr><td>杀手锏</td><td>50+ 集成、IM 即 UI、病毒传播</td><td>持久记忆、Skills 学习闭环、模型无关</td></tr>
+          <tr><td>安全口碑</td><td>争议大(CVE、投毒、裸奔实例)</td><td>相对稳健(默认隔离/扫描/加固)</td></tr>
+          <tr><td>相互关系</td><td>被对方迁移工具"虹吸"用户</td><td><code>claw migrate</code> 直接挖墙脚</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>行业共识框架:<strong>OpenClaw = 集成广度 + 人工掌控;Hermes = 学习深度 + 自我改进。</strong></p>
+  </section>
+
+  <!-- ========== 5 ========== -->
+  <section id="s5">
+    <h2 class="sec"><span class="num">05</span>未来发展方向(2026 及以后)</h2>
+    <ul>
+      <li><strong>协议层成为基础设施</strong>:MCP(agent↔工具,垂直)+ A2A(agent↔agent,横向)双协议并存,互操作性是下一道墙。</li>
+      <li><strong>多 agent 编排</strong>成主流架构:复杂任务拆给专门化 agent 并行。</li>
+      <li><strong>记忆分层</strong>:短期(任务态)+ 长期(向量库/偏好)+ <strong>程序性记忆(学到的工作流/技能)</strong>——Hermes 的 Skills 是这条线的先行者,也会反向变成训练数据。</li>
+      <li><strong>本地优先 + 个人 agent 普及</strong>:OpenClaw/Hermes 证明"跑在自己机器上、接管真实软件"是真需求。</li>
+      <li><strong>从"追求最大自主"转向"工程化信任"</strong>:做得好的团队给 agent 定义权限、可审计、人在环、可编排——安全治理成为进生产的决定因素(OpenClaw 是反面教材)。</li>
+      <li><strong>生产化落地</strong>:2026 年 agentic AI 已在软件工程、金融、医疗、运营进入生产,不再是实验。</li>
+    </ul>
+  </section>
+
+  <!-- ========== 6 ========== -->
+  <section id="s6">
+    <h2 class="sec"><span class="num">06</span>核心判断</h2>
+    <div class="verdict">
+      <h3>同一拐点的两种答卷</h3>
+      <p>OpenClaw 赌"<strong>无所不连的广度 + 病毒增长</strong>",Hermes 赌"<strong>自我进化的深度 + 隐私本地</strong>"。短期看 OpenClaw 声量更大(且被 OpenAI 收编),但 <strong>Hermes 的"记忆 + 技能"学习闭环更贴合长期趋势(记忆分层 + 工程化信任)</strong>,这也是它能在 OpenRouter 反超的根因。</p>
+      <p style="margin-bottom:0">真正的胜负手会落在:<strong>谁能在"自主能力"与"可控 / 安全"之间取得平衡。</strong></p>
+    </div>
+
+    <div class="disclaimer">
+      <strong>信息时效与可信度提示:</strong> 星数、暴露实例数、OpenRouter 排名等数字时效性极强(本报告截至 2026-05-27)。改名时间线、架构设计、安全 CVE、收编事件等为多源印证的高可信事实;少数第三方博客的 roadmap 细节与个别事件(如 Nous×MiniMax 合作)为单源,需谨慎。
+    </div>
+  </section>
+
+  <!-- ========== sources ========== -->
+  <footer class="sources">
+    <h2>信息来源</h2>
+    <ul>
+      <li><a href="https://en.wikipedia.org/wiki/OpenClaw">OpenClaw — Wikipedia</a></li>
+      <li><a href="https://docs.openclaw.ai/">OpenClaw 官方文档</a> · <a href="https://github.com/openclaw/openclaw">GitHub 仓库</a></li>
+      <li><a href="https://steipete.me/posts/2026/openclaw">Peter Steinberger 本人博客</a></li>
+      <li><a href="https://fortune.com/2026/02/15/openai-openclaw-ai-agent-developer-peter-steinberg-moltbot-clawdbot-moltbook/">Fortune:OpenAI 收编 Steinberger</a></li>
+      <li><a href="https://blogs.cisco.com/ai/personal-ai-agents-like-openclaw-are-a-security-nightmare">Cisco:个人 AI agent 的安全噩梦</a> · <a href="https://adversa.ai/blog/openclaw-security-101-vulnerabilities-hardening-2026/">Adversa 安全分析</a></li>
+      <li><a href="https://www.kdnuggets.com/openclaw-explained-the-free-ai-agent-tool-going-viral-already-in-2026">KDnuggets:OpenClaw 解析</a></li>
+      <li><a href="https://hermes-agent.org/">Hermes Agent 官网</a> · <a href="https://github.com/NousResearch/hermes-agent">GitHub 仓库</a> · <a href="https://hermes-agent.nousresearch.com/docs/">文档</a></li>
+      <li><a href="https://agentskills.io">agentskills.io 技能开放标准</a></li>
+      <li><a href="https://www.marktechpost.com/2026/05/10/openclaw-vs-hermes-agent-why-nous-researchs-self-improving-agent-now-leads-openrouters-global-rankings/">MarkTechPost:Hermes 在 OpenRouter 反超 OpenClaw</a></li>
+      <li><a href="https://thenewstack.io/persistent-ai-agents-compared/">The New Stack:持久化 agent 对比</a></li>
+      <li><a href="https://www.ibm.com/think/topics/evolution-of-ai-agents">IBM:AI Agent 的演进</a></li>
+      <li><a href="https://onereach.ai/blog/guide-choosing-mcp-vs-a2a-protocols/">MCP vs A2A 协议</a> · <a href="https://mem0.ai/blog/state-of-ai-agent-memory-2026">Mem0:2026 agent 记忆现状</a></li>
+    </ul>
+    <p class="credit">调研生成于 2026-05-27 · 数字类指标具时效性,引用前请按当前时点复核</p>
+  </footer>
+
+</div>
+</body>
+</html>

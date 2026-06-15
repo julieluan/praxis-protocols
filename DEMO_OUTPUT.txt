@@ -1,0 +1,54 @@
+────────────────────────────────────────────────────────────────────────────
+Praxis Agent Protocols — integration demo (all 6 protocols)
+Real Ed25519 via the `cryptography` library; pubkey-only verification.
+────────────────────────────────────────────────────────────────────────────
+
+[1] PROT-001 — Alice and Bob create master + agent Ed25519 keypairs
+   alice principal  = ed25519:ccc5b687bd386036…
+   alice agent      = ed25519:a5c3f1b721b90134…
+   bob   principal  = ed25519:fb40a6fb84c6af56…
+
+[2] PROT-001 — Alice signs certs for two persona agent keys
+   work     scopes  = ['solve.*', 'comms.work.*']
+   personal scopes  = ['solve.*', 'comms.personal.*', 'state.export.apprentice']
+   both certs verified against alice.master_pk (pubkey only).
+
+[3] PROT-006 — Federation with consent rules
+   personal consent: [('export.*', True), ('personal.health.*', False)]
+
+[4] PROT-002 — Alice's PRINCIPAL issues a root capability
+   issued cap_b65faa67506b94bc: tool='state.export' scoped {'target': '*'} ttl 600s
+   broker verified the cap with alice.master_pk only.
+
+[5] PROT-006 — work persona asks personal persona for export rights
+   ✓ accepted, msg_id=msg_0bec918c5ec61ca4
+
+[6] PROT-002 — personal derives strictly-narrower cap for work
+   derived cap_cbe526b6b67b8723: tool='state.export' args={'target': 'bob'} ttl 120s
+
+[7] PROT-002 — broker.check authorizes work's call
+   ✓ ALLOW via cap_cbe526b6b67b8723
+
+[8] PROT-005 — sign + ship a tiny softmax_classifier
+   envelope state_type=softmax_classifier, payload sha256=0bc2cf56cb52…
+   inspect: 'alice's project apprentice'
+
+[9] PROT-004 — annotate export as R3 (cannot un-send)
+   class = R3; workflow class = R3
+   ⚠  R3 → production would require explicit human confirm.
+
+[10] PROT-001 + PROT-005 — bob verifies, needs only alice.master_pk
+   ✓ verified + loaded; n_updates=47
+
+[11] PROT-005 — tamper test (flip one byte → verify must fail)
+   ✓ tamper detected: envelope signature mismatch — tampered
+
+[12] PROT-003 — verify every chain end-to-end (pubkey-only)
+   work    : 3 entries · ✓ chain ok
+   personal: 2 entries · ✓ chain ok
+   bob     : 1 entries · ✓ chain ok
+
+────────────────────────────────────────────────────────────────────────────
+All 6 protocols exercised. All signatures Ed25519 (cryptography lib).
+Pubkey-only verification — zero shared secrets anywhere on the wire.
+────────────────────────────────────────────────────────────────────────────

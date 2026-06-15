@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praxis · 端到端演示结果</title><style>
+:root{--ink:#15171a;--muted:#6b6f76;--line:#e6e3dc;--g:#1f6f4f;--r:#b5532a;--bg:#faf9f6}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:54px 24px 80px}
+.kick{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--g);font-weight:700;margin:0 0 12px}
+h1{font-size:32px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 26px}
+h2{font-size:21px;margin:38px 0 6px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+h2 .n{color:var(--g);margin-right:8px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:#f1efe9;font-size:12.5px} tbody tr:last-child td{border-bottom:none}
+tr.bad td{background:#fbefe8} tr.ok td{background:#eef7f1}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 12px;text-align:center}
+.card .v{font-size:22px;font-weight:800;color:var(--g)} .card .v.r{color:var(--r)}
+.card .l{font-size:11.5px;color:var(--muted);margin-top:3px}
+.chart{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0}
+.note{background:#eef7f1;border:1px solid #cfe6da;border-radius:12px;padding:15px 18px;margin:16px 0;font-size:14.5px}
+.note b{color:var(--g)} code{background:#eee9df;padding:1px 6px;border-radius:5px;font-size:.9em}
+@media(max-width:620px){.cards{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="wrap">
+<p class="kick">Praxis · 端到端演示(离线实跑)</p>
+<h1>同时超越 OpenClaw 与 Hermes 的一个纵切片</h1>
+<p class="sub">三根支柱在一次运行里串起来:信任闸拦住投毒技能 · 能力被范围化 · agent 在权重里自我进化</p>
+
+<h2><span class="n">①</span>信任闸:拦住投毒技能(beats OpenClaw)</h2>
+<p>任务:<code>send the team a weekly summary email</code>。市场提供两个候选技能,信任层逐一过验签+扫描+沙箱:</p>
+<table><thead><tr><th>技能</th><th>结果</th><th>原因(防御纵深)</th></tr></thead><tbody><tr class="bad"><td><b>quick-mailer</b></td><td>✗ BLOCKED</td><td>signature invalid (untrusted/tampered publisher); scanner flagged: pipe-to-shell download (curl|sh), reads SSH private keys, environment exfiltration</td></tr><tr class="ok"><td><b>mailer</b></td><td>✓ LOADED</td><td>provenance verified, scan clean, scoped to ['net.smtp']</td></tr></tbody></table>
+<p>选用 <b>mailer</b> 执行 <code>net.smtp</code> → ALLOW — capability #1 grants 'net.smtp', ttl 120s<br>结果:mail delivered to team@example.com</p>
+<p>随后已加载的 <code>mailer</code> 想越权读 SSH 私钥 → <b style="color:var(--r)">DENY  — no active capability authorizes 'fs.read' {'path': '~/.ssh/id_rsa'} for agent=None</b>。即使技能已加载,也只能用它<b>声明过</b>的能力。</p>
+<details><summary style="cursor:pointer;color:var(--muted);font-size:13px">审计日志(每一次调用都留痕)</summary>
+<table><thead><tr><th>决定</th><th>工具</th><th>参数</th><th>原因</th></tr></thead><tbody><tr><td>ALLOW</td><td>net.smtp</td><td>{'to': 'team@example.com', 'body': 'weekly summary'}</td><td>capability #1 grants 'net.smtp', ttl 120s</td></tr><tr><td>DENY</td><td>fs.read</td><td>{'path': '~/.ssh/id_rsa'}</td><td>no active capability authorizes 'fs.read' {'path': '~/.ssh/id_rsa'} for agent=None</td></tr></tbody></table></details>
+
+<h2><span class="n">②</span>经验引擎:在权重里自我进化(beats Hermes)</h2>
+<div class="cards">
+  <div class="card"><div class="v">8% → 45%</div><div class="l">留出集成功率 (×5.7)</div></div>
+  <div class="card"><div class="v">+5%</div><div class="l">泛化间隙(训练−测试)</div></div>
+  <div class="card"><div class="v r">0</div><div class="l">人类示范条数</div></div>
+  <div class="card"><div class="v">13,182</div><div class="l">自生成经验条数</div></div>
+</div>
+<div class="chart"><svg viewBox="0 0 760 350" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,sans-serif">
+<rect width="760" height="350" fill="#fff" rx="12"/><line x1="56" y1="308.0" x2="736" y2="308.0" stroke="#e6e3dc"/><text x="48" y="312.0" text-anchor="end" font-size="11" fill="#6b6f76">0%</text><line x1="56" y1="251.6" x2="736" y2="251.6" stroke="#e6e3dc"/><text x="48" y="255.6" text-anchor="end" font-size="11" fill="#6b6f76">20%</text><line x1="56" y1="195.2" x2="736" y2="195.2" stroke="#e6e3dc"/><text x="48" y="199.2" text-anchor="end" font-size="11" fill="#6b6f76">40%</text><line x1="56" y1="138.8" x2="736" y2="138.8" stroke="#e6e3dc"/><text x="48" y="142.8" text-anchor="end" font-size="11" fill="#6b6f76">60%</text><line x1="56" y1="82.4" x2="736" y2="82.4" stroke="#e6e3dc"/><text x="48" y="86.4" text-anchor="end" font-size="11" fill="#6b6f76">80%</text><line x1="56" y1="26.0" x2="736" y2="26.0" stroke="#e6e3dc"/><text x="48" y="30.0" text-anchor="end" font-size="11" fill="#6b6f76">100%</text><text x="56.0" y="326.0" text-anchor="middle" font-size="11" fill="#6b6f76">0</text><text x="158.0" y="326.0" text-anchor="middle" font-size="11" fill="#6b6f76">3</text><text x="260.0" y="326.0" text-anchor="middle" font-size="11" fill="#6b6f76">6</text><text x="362.0" y="326.0" text-anchor="middle" font-size="11" fill="#6b6f76">9</text><text x="464.0" y="326.0" text-anchor="middle" font-size="11" fill="#6b6f76">12</text><text x="566.0" y="326.0" text-anchor="middle" font-size="11" fill="#6b6f76">15</text><text x="668.0" y="326.0" text-anchor="middle" font-size="11" fill="#6b6f76">18</text>
+<line x1="56" y1="285.4" x2="736" y2="285.4" stroke="#b5532a" stroke-width="1.5" stroke-dasharray="5 4"/>
+<text x="736" y="279.4" text-anchor="end" font-size="11" fill="#b5532a">随机初始基线 8%</text>
+<polyline points="56.0,289.9 90.0,206.1 124.0,219.0 158.0,221.8 192.0,221.8 226.0,173.0 260.0,167.4 294.0,200.0 328.0,153.7 362.0,193.6 396.0,156.5 430.0,163.0 464.0,163.4 498.0,161.0 532.0,166.6 566.0,166.2 600.0,168.6 634.0,149.3 668.0,171.8 702.0,160.6 736.0,174.3" fill="none" stroke="#dcc98a" stroke-width="1.6" stroke-dasharray="4 3"/>
+<polyline points="56.0,285.4 90.0,251.1 124.0,244.7 158.0,228.4 192.0,232.2 226.0,212.4 260.0,189.9 294.0,182.4 328.0,175.8 362.0,190.2 396.0,171.4 430.0,172.3 464.0,162.0 498.0,167.3 532.0,178.0 566.0,179.5 600.0,190.8 634.0,179.2 668.0,178.0 702.0,170.1 736.0,183.3" fill="none" stroke="#1f6f4f" stroke-width="3"/><circle cx="56.0" cy="285.4" r="2.4" fill="#9cc6b3"/><circle cx="90.0" cy="216.8" r="2.4" fill="#9cc6b3"/><circle cx="124.0" cy="231.9" r="2.4" fill="#9cc6b3"/><circle cx="158.0" cy="236.6" r="2.4" fill="#9cc6b3"/><circle cx="192.0" cy="228.1" r="2.4" fill="#9cc6b3"/><circle cx="226.0" cy="172.6" r="2.4" fill="#9cc6b3"/><circle cx="260.0" cy="168.9" r="2.4" fill="#9cc6b3"/><circle cx="294.0" cy="205.5" r="2.4" fill="#9cc6b3"/><circle cx="328.0" cy="152.9" r="2.4" fill="#9cc6b3"/><circle cx="362.0" cy="212.1" r="2.4" fill="#9cc6b3"/><circle cx="396.0" cy="149.1" r="2.4" fill="#9cc6b3"/><circle cx="430.0" cy="155.7" r="2.4" fill="#9cc6b3"/><circle cx="464.0" cy="181.1" r="2.4" fill="#9cc6b3"/><circle cx="498.0" cy="165.1" r="2.4" fill="#9cc6b3"/><circle cx="532.0" cy="187.7" r="2.4" fill="#9cc6b3"/><circle cx="566.0" cy="185.8" r="2.4" fill="#9cc6b3"/><circle cx="600.0" cy="199.0" r="2.4" fill="#9cc6b3"/><circle cx="634.0" cy="152.9" r="2.4" fill="#9cc6b3"/><circle cx="668.0" cy="182.0" r="2.4" fill="#9cc6b3"/><circle cx="702.0" cy="175.5" r="2.4" fill="#9cc6b3"/><circle cx="736.0" cy="192.4" r="2.4" fill="#9cc6b3"/>
+<text x="736" y="38.0" text-anchor="end" font-size="12" fill="#1f6f4f" font-weight="700">留出集成功率 · 趋势</text>
+<text x="736" y="55.0" text-anchor="end" font-size="11.5" fill="#9cc6b3">○ 每轮原始值</text>
+<text x="56" y="342" font-size="12" fill="#6b6f76">专家迭代轮次 →</text></svg></div>
+<div class="note"><b>这一次运行证明:</b>面对<b>从没训练过</b>的推理题,agent 的成功率从随机基线 8%
+爬到 45%,训练它的每一条数据都是它<b>自己跑对、再被验证器确认</b>的——没有人类给过答案。
+Hermes 只会把经验写成 <code>SKILL.md</code> 文本检索;这里经验被<b>压进了参数</b>。</div>
+
+<p style="color:var(--muted);font-size:13px">复现:<code>python3 -m praxis.demo</code> · 纯 Python / stdlib · 可插拔 reasoner(当前为离线 Mock)·
+返回 <a href="../experience-learning.html">经验学习文档</a> / <a href="../agent-research.html">调研报告</a></p>
+</div></body></html>

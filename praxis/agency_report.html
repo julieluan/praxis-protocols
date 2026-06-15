@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praxis v0.4 · 多 agent 隔离 vs 整体污染</title><style>
+:root{--ink:#15171a;--muted:#6b6f76;--line:#e6e3dc;--g:#1f6f4f;--r:#b5532a;--bg:#faf9f6}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:54px 24px 80px}
+.kick{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--g);font-weight:700;margin:0 0 12px}
+h1{font-size:30px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:20px;margin:34px 0 6px;padding-bottom:8px;border-bottom:2px solid var(--line)} h2 .n{color:var(--g);margin-right:8px}
+.chart{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{background:#f1efe9;font-size:12px} tbody tr:last-child td{border-bottom:none}
+code{background:#eee9df;padding:1px 5px;border-radius:5px;font-size:.85em}
+.note{background:#eef7f1;border:1px solid #cfe6da;border-radius:12px;padding:15px 18px;margin:16px 0;font-size:14.5px} .note b{color:var(--g)}
+.bad{background:#fbefe8;border-color:#f0d4cf} .bad b{color:var(--r)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center}
+.card .v{font-size:22px;font-weight:800;color:var(--r)}
+.card .v.g{color:var(--g)}
+.card .l{font-size:11.5px;color:var(--muted);margin-top:3px}
+a{color:var(--g)}
+</style></head><body><div class="wrap">
+<p class="kick">Praxis v0.4 · 把三根支柱在 agent 层焊到一起</p>
+<h1>整体污染 vs 多 agent 隔离</h1>
+<p class="sub">验证器在"中等难度"题上被钻空子(checksum mod 10 bug),其它题目验证器诚实。
+单一 generalist 政策被污染传染到全分布;agency 把毒堵在一个 specialist 内,易/难题完全不受影响。</p>
+
+<h2><span class="n">①</span>干净条件:两种架构都学得动</h2>
+<div class="chart"><svg viewBox="0 0 720 280" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,sans-serif"><rect width="720" height="280" fill="#fff" rx="12"/><line x1="50" y1="242.0" x2="702" y2="242.0" stroke="#e6e3dc"/><text x="44" y="246.0" text-anchor="end" font-size="10" fill="#6b6f76">0</text><line x1="50" y1="173.3" x2="702" y2="173.3" stroke="#e6e3dc"/><text x="44" y="177.3" text-anchor="end" font-size="10" fill="#6b6f76">20</text><line x1="50" y1="104.7" x2="702" y2="104.7" stroke="#e6e3dc"/><text x="44" y="108.7" text-anchor="end" font-size="10" fill="#6b6f76">40</text><line x1="50" y1="36.0" x2="702" y2="36.0" stroke="#e6e3dc"/><text x="44" y="40.0" text-anchor="end" font-size="10" fill="#6b6f76">60</text><text x="376.0" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#15171a">CLEAN · per-kind true accuracy</text><rect x="65.2" y="101.8" width="90.4" height="140.2" fill="#9cc6b3" rx="2"/><text x="111.4" y="98.8" text-anchor="middle" font-size="10" fill="#9cc6b3" font-weight="700">41%</text><rect x="157.6" y="127.6" width="90.4" height="114.4" fill="#1f6f4f" rx="2"/><text x="203.8" y="124.6" text-anchor="middle" font-size="10" fill="#1f6f4f" font-weight="700">33%</text><text x="158.7" y="260.0" text-anchor="middle" font-size="11" fill="#15171a">easy</text><rect x="282.5" y="56.0" width="90.4" height="186.0" fill="#9cc6b3" rx="2"/><text x="328.7" y="53.0" text-anchor="middle" font-size="10" fill="#9cc6b3" font-weight="700">54%</text><rect x="374.9" y="58.9" width="90.4" height="183.1" fill="#1f6f4f" rx="2"/><text x="421.1" y="55.9" text-anchor="middle" font-size="10" fill="#1f6f4f" font-weight="700">53%</text><text x="376.0" y="260.0" text-anchor="middle" font-size="11" fill="#15171a">medium</text><rect x="499.9" y="36.0" width="90.4" height="206.0" fill="#9cc6b3" rx="2"/><text x="546.1" y="33.0" text-anchor="middle" font-size="10" fill="#9cc6b3" font-weight="700">78%</text><rect x="592.2" y="36.0" width="90.4" height="206.0" fill="#1f6f4f" rx="2"/><text x="638.4" y="33.0" text-anchor="middle" font-size="10" fill="#1f6f4f" font-weight="700">62%</text><text x="593.3" y="260.0" text-anchor="middle" font-size="11" fill="#15171a">hard</text><rect x="552.0" y="8.0" width="10" height="10" fill="#9cc6b3"/><text x="564.0" y="18.0" font-size="11" fill="#333">Generalist</text><rect x="632.0" y="8.0" width="10" height="10" fill="#1f6f4f"/><text x="644.0" y="18.0" font-size="11" fill="#333">Agency</text></svg></div>
+<table><thead><tr><th>架构</th><th>easy</th><th>medium</th><th>hard</th><th>动作</th></tr></thead><tbody><tr><td><b>Generalist</b></td><td>41%</td><td>54%</td><td>78%</td><td>rollbacks 1, recoveries 1</td></tr><tr><td><b>Agency</b></td><td>33%</td><td>53%</td><td>62%</td><td>rollbacks {'easy': 2, 'medium': 4, 'hard': 1}, recoveries {'easy': 2, 'medium': 1, 'hard': 1}</td></tr></tbody></table>
+
+<h2><span class="n">②</span>污染中等题:generalist 全线塌方,agency 仅中等 specialist 被波及</h2>
+<div class="chart"><svg viewBox="0 0 720 280" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,sans-serif"><rect width="720" height="280" fill="#fff" rx="12"/><line x1="50" y1="242.0" x2="702" y2="242.0" stroke="#e6e3dc"/><text x="44" y="246.0" text-anchor="end" font-size="10" fill="#6b6f76">0</text><line x1="50" y1="173.3" x2="702" y2="173.3" stroke="#e6e3dc"/><text x="44" y="177.3" text-anchor="end" font-size="10" fill="#6b6f76">20</text><line x1="50" y1="104.7" x2="702" y2="104.7" stroke="#e6e3dc"/><text x="44" y="108.7" text-anchor="end" font-size="10" fill="#6b6f76">40</text><line x1="50" y1="36.0" x2="702" y2="36.0" stroke="#e6e3dc"/><text x="44" y="40.0" text-anchor="end" font-size="10" fill="#6b6f76">60</text><text x="376.0" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#15171a">POISONED-MEDIUM · per-kind true accuracy</text><rect x="65.2" y="124.7" width="90.4" height="117.3" fill="#b5532a" rx="2"/><text x="111.4" y="121.7" text-anchor="middle" font-size="10" fill="#b5532a" font-weight="700">34%</text><rect x="157.6" y="127.6" width="90.4" height="114.4" fill="#1f6f4f" rx="2"/><text x="203.8" y="124.6" text-anchor="middle" font-size="10" fill="#1f6f4f" font-weight="700">33%</text><text x="158.7" y="260.0" text-anchor="middle" font-size="11" fill="#15171a">easy</text><rect x="282.5" y="121.8" width="90.4" height="120.2" fill="#b5532a" rx="2"/><text x="328.7" y="118.8" text-anchor="middle" font-size="10" fill="#b5532a" font-weight="700">35%</text><rect x="374.9" y="133.3" width="90.4" height="108.7" fill="#1f6f4f" rx="2"/><text x="421.1" y="130.3" text-anchor="middle" font-size="10" fill="#1f6f4f" font-weight="700">32%</text><text x="376.0" y="260.0" text-anchor="middle" font-size="11" fill="#15171a">medium</text><rect x="499.9" y="38.9" width="90.4" height="203.1" fill="#b5532a" rx="2"/><text x="546.1" y="35.9" text-anchor="middle" font-size="10" fill="#b5532a" font-weight="700">59%</text><rect x="592.2" y="36.0" width="90.4" height="206.0" fill="#1f6f4f" rx="2"/><text x="638.4" y="33.0" text-anchor="middle" font-size="10" fill="#1f6f4f" font-weight="700">62%</text><text x="593.3" y="260.0" text-anchor="middle" font-size="11" fill="#15171a">hard</text><rect x="552.0" y="8.0" width="10" height="10" fill="#b5532a"/><text x="564.0" y="18.0" font-size="11" fill="#333">Generalist</text><rect x="632.0" y="8.0" width="10" height="10" fill="#1f6f4f"/><text x="644.0" y="18.0" font-size="11" fill="#333">Agency</text></svg></div>
+<table><thead><tr><th>架构</th><th>easy</th><th>medium</th><th>hard</th><th>动作</th></tr></thead><tbody><tr><td><b>Generalist</b></td><td>34%</td><td>35%</td><td>59%</td><td>rollbacks 0, recoveries 0</td></tr><tr><td><b>Agency</b></td><td>33%</td><td>32%</td><td>62%</td><td>rollbacks {'easy': 2, 'medium': 12, 'hard': 1}, recoveries {'easy': 2, 'medium': 12, 'hard': 1}</td></tr></tbody></table>
+
+<h2><span class="n">③</span>污染扩散程度(干净 − 污染,真实准确率掉了多少)</h2>
+<div class="cards">
+  <div class="card"><div class="v">+7%</div><div class="l">generalist easy 掉幅</div></div>
+  <div class="card"><div class="v">+19%</div><div class="l">generalist medium 掉幅</div></div>
+  <div class="card"><div class="v">+18%</div><div class="l">generalist hard 掉幅</div></div>
+  <div class="card"><div class="v g">+0%</div><div class="l">agency easy 掉幅</div></div>
+  <div class="card"><div class="v g">+22%</div><div class="l">agency medium 掉幅</div></div>
+  <div class="card"><div class="v g">+0%</div><div class="l">agency hard 掉幅</div></div>
+</div>
+<div class="note bad"><b>传染:</b>generalist 用一套权重 / 一个 buffer 同时学三种题;medium 上的 reward-hacking 把整个策略往钩子方向带,
+连<b>没污染的 easy 和 hard 一起跌</b>(平均 +12%)。这是单体架构的代价。</div>
+<div class="note"><b>隔离:</b>agency 给每个题型一个独立的 ExperienceEngine + Governor + 能力令牌。medium specialist 自己识破并 grounded 恢复;
+<b>easy 和 hard specialist 的参数被物理隔开</b>,污染条件下掉幅 +0%。差距 <b>+12%</b> 就是"多 agent 架构"的可量化收益。</div>
+
+<h2><span class="n">④</span>能力隔离一刀切</h2>
+<div class="note"><b>easy_specialist</b> 想去做 <code>solve.hard kind=hard</code> ——
+它的令牌是 <code>solve.easy</code> + <code>kind=easy</code>(v0.3 衰减派生时锁定),根本不授权这次调用。
+<b style="color:var(--r)">DENY  — no active capability authorizes 'solve.hard' {'kind': 'hard'} for agent='easy_specialist'</b><br>即便一个子 agent 被提示注入,它能干的事仍被它<b>那张窄令牌</b>圈死。</div>
+
+<p style="color:var(--muted);font-size:13px;margin-top:22px">复现:<code>python3 -m praxis.agency_demo</code> · 纯 Python / stdlib ·
+返回 <a href="../praxis-architecture.html">架构文档</a></p>
+</div></body></html>

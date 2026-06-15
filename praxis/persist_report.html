@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praxis v0.11 · Compounding</title><style>
+:root{--ink:#15171a;--muted:#6b6f76;--line:#e6e3dc;--g:#1f6f4f;--r:#b5532a;--b:#2563a6;--bg:#faf9f6}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:54px 24px 80px}
+.kick{font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--g);font-weight:700;margin:0 0 12px}
+h1{font-size:30px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 22px}
+h2{font-size:20px;margin:34px 0 6px;padding-bottom:8px;border-bottom:2px solid var(--line)} h2 .n{color:var(--g);margin-right:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:14px 0}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+thead th{background:#f1efe9;font-size:12px} tbody tr:last-child td{border-bottom:none}
+code{background:#eee9df;padding:1px 5px;border-radius:5px;font-size:.85em;font-family:"SF Mono",ui-monospace,Menlo,monospace}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 12px;text-align:center}
+.card .v{font-size:24px;font-weight:800;color:var(--g)} .card .v.r{color:var(--r)}
+.card .l{font-size:11.5px;color:var(--muted);margin-top:3px}
+.note{background:#eef7f1;border:1px solid #cfe6da;border-radius:12px;padding:15px 18px;margin:16px 0;font-size:14.5px} .note b{color:var(--g)}
+.subtle{background:#fff8e6;border:1px solid #f0e3b8} .subtle b{color:#9a6b00}
+@media(max-width:620px){.cards{grid-template-columns:repeat(2,1fr)}}
+a{color:var(--g)}
+</style></head><body><div class="wrap">
+<p class="kick">Praxis v0.11 · Compounding(把 v0.9 的 "越用越省" 兑现)</p>
+<h1>训好的 apprentice 重启不归零,跨机器还能签着搬</h1>
+<p class="sub">v0.9 的"subscription 越用越省"在一个 Python 进程里成立,关掉就归零——这是 hollow claim。
+v0.11 用 ~120 行加一个签名 JSON 落盘,把这事兑现:重启拿起来继续学,跨机器移植不用信任传输方。</p>
+
+<h2><span class="n">①</span>四个里程碑的平均信心(在 4 个未训过的测试任务上)</h2>
+<table><tbody><tr><td>DAY 0 (random init)</td><td><div style="display:inline-block;width:143px;height:14px;background:#1f6f4f;border-radius:3px;vertical-align:middle"></div> 25%</td></tr><tr><td>after DAY 1 training (6 ex)</td><td><div style="display:inline-block;width:362px;height:14px;background:#1f6f4f;border-radius:3px;vertical-align:middle"></div> 64%</td></tr><tr><td>after restart + load</td><td><div style="display:inline-block;width:362px;height:14px;background:#1f6f4f;border-radius:3px;vertical-align:middle"></div> 64%</td></tr><tr><td>after DAY 2 training (+4 ex)</td><td><div style="display:inline-block;width:492px;height:14px;background:#1f6f4f;border-radius:3px;vertical-align:middle"></div> 87%</td></tr></tbody></table>
+
+<h2><span class="n">②</span>三项硬证据</h2>
+<div class="cards">
+  <div class="card"><div class="v">11,275</div><div class="l">JSON+HMAC 文件大小(字节)</div></div>
+  <div class="card"><div class="v">10</div><div class="l">跨 DAY 累计更新次数(应=10)</div></div>
+  <div class="card"><div class="v ">✓ YES</div><div class="l">改一个权重 → 验签失败</div></div>
+  <div class="card"><div class="v ">✓ YES</div><div class="l">攻击者的钥匙 → 拒绝加载</div></div>
+</div>
+
+<h2><span class="n">③</span>设计含义(最小动作,最大杠杆)</h2>
+<div class="note"><b>这是补 v0.9 的洞,不是新加一层。</b>v0.9 说"用得越多越省钱",但 apprentice 重启就归零。
+v0.11 用最小 footprint 把这事兑现:序列化、HMAC 签名、verify-on-load —— 全部走 stdlib,~120 行。<br>
+副产物:apprentice 可以<b>当文件传</b>。一个团队训出来的 apprentice,签名后丢给另一个团队的 Claude Code 直接用,
+对方靠验签就能确认没被中间人篡改。这是 v0.7 SignedCanary 同款 HMAC,但用在了一个不同的 trained state 上。</div>
+<div class="note subtle"><b>下一步的明显演化:</b>把 MCP server 也接入持久化(<code>PRAXIS_APPRENTICE_STATE</code> 环境变量指文件路径),
+那 <code>claude mcp add praxis</code> 之后的每个 Claude Code session 都从用户上次留下的 apprentice 继续 ——
+真正的"订阅越用越省"在生产里成立。</div>
+
+<p style="color:var(--muted);font-size:13px;margin-top:22px">复现:<code>python3 -m praxis.persist_demo</code> · 纯 Python / stdlib ·
+返回 <a href="../praxis-architecture.html">架构文档</a></p>
+</div></body></html>

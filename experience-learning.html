@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>经验驱动的持续学习 · Agent 的下一个跃迁</title>
+<style>
+  :root{
+    --ink:#15171a; --muted:#6b6f76; --line:#e6e3dc; --bg:#faf9f6;
+    --accent:#1f6f4f; --accent-soft:#eaf5ef; --accent2:#b5532a; --accent2-soft:#fbefe8;
+    --card:#fff; --code-bg:#15181d; --code-ink:#e8eaed;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    line-height:1.75; font-size:16px;}
+  .wrap{max-width:880px; margin:0 auto; padding:64px 28px 96px}
+  code{font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:.9em; background:#eee9df; padding:1px 6px; border-radius:5px}
+
+  header.hero{border-bottom:3px solid var(--ink); padding-bottom:28px}
+  .kicker{font-size:13px; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); font-weight:700; margin:0 0 14px}
+  h1{font-size:clamp(28px,5vw,44px); line-height:1.18; margin:0 0 16px; font-weight:800; letter-spacing:-.015em}
+  .sub{color:var(--muted); font-size:17px; margin:0; max-width:62ch}
+  .meta{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px}
+  .tag{font-size:12.5px; background:var(--accent-soft); color:var(--accent); padding:4px 11px; border-radius:999px; font-weight:600}
+  .tag.alt{background:var(--accent2-soft); color:var(--accent2)}
+
+  nav.toc{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px 26px; margin:34px 0 8px}
+  nav.toc h2{font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin:0 0 12px}
+  nav.toc ol{margin:0; padding-left:20px; columns:2; column-gap:32px}
+  nav.toc li{margin:5px 0} nav.toc a{color:var(--ink); text-decoration:none}
+  nav.toc a:hover{color:var(--accent); text-decoration:underline}
+
+  section{margin-top:54px}
+  h2.sec{font-size:26px; font-weight:800; letter-spacing:-.01em; margin:0 0 8px; padding-bottom:10px; border-bottom:2px solid var(--line); scroll-margin-top:24px}
+  h2.sec .num{color:var(--accent); margin-right:10px}
+  h3{font-size:19px; font-weight:700; margin:28px 0 8px}
+  p{margin:12px 0} strong{font-weight:700} a{color:var(--accent)}
+  ul,ol.list{margin:12px 0; padding-left:22px} li{margin:7px 0}
+  .lead{font-size:18px; color:#2c2f33}
+
+  .thesis{background:var(--ink); color:#f3f3ef; border-radius:16px; padding:30px 34px; margin:26px 0}
+  .thesis .big{font-size:21px; font-weight:700; line-height:1.5; margin:0}
+  .thesis .big em{color:#7fd1aa; font-style:normal}
+
+  blockquote{margin:18px 0; padding:8px 20px; border-left:4px solid var(--accent); background:var(--accent-soft); border-radius:0 10px 10px 0; color:#2c3a33}
+
+  /* compromise comparison */
+  .vs{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:20px 0}
+  .vs .col{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 22px}
+  .vs .col.old{border-top:4px solid var(--accent2)}
+  .vs .col.new{border-top:4px solid var(--accent)}
+  .vs h4{margin:0 0 6px; font-size:16px}
+  .vs .col.old h4{color:var(--accent2)} .vs .col.new h4{color:var(--accent)}
+  .vs ul{padding-left:18px; font-size:14.5px; margin:8px 0 0}
+
+  /* loop diagram */
+  .loop{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:26px; margin:22px 0}
+  .loop .ring{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px}
+  .loop .node{background:var(--accent-soft); color:var(--accent); border:1px solid #cfe6da; border-radius:10px; padding:10px 14px; font-weight:700; font-size:14px; text-align:center; min-width:104px}
+  .loop .node small{display:block; color:var(--muted); font-weight:500; font-size:11.5px; margin-top:2px}
+  .loop .arr{color:var(--accent); font-weight:700; font-size:18px}
+  .loop .back{text-align:center; color:var(--muted); font-size:13px; margin-top:14px; padding-top:12px; border-top:1px dashed var(--line)}
+
+  /* numbered steps */
+  ol.steps{counter-reset:st; list-style:none; padding:0; margin:18px 0}
+  ol.steps>li{position:relative; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 20px 16px 60px; margin:12px 0}
+  ol.steps>li::before{counter-increment:st; content:counter(st); position:absolute; left:16px; top:16px; width:30px; height:30px; background:var(--accent); color:#fff; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px}
+  ol.steps b{display:block; font-size:16px; margin-bottom:2px}
+  ol.steps .impl{font-size:13px; color:var(--accent2); font-weight:600; margin-top:6px}
+
+  /* four hard problems grid */
+  .grid4{display:grid; grid-template-columns:1fr 1fr; gap:16px; margin:18px 0}
+  .prob{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 22px; border-left:4px solid var(--accent2)}
+  .prob h4{margin:0 0 4px; font-size:16.5px}
+  .prob .fix{font-size:14px; color:var(--accent); margin-top:8px}
+  .prob .fix b{color:var(--accent)}
+
+  /* code block */
+  pre{background:var(--code-bg); color:var(--code-ink); border-radius:12px; padding:18px 20px; overflow-x:auto; font-size:13px; line-height:1.6; margin:16px 0}
+  pre code{background:none; padding:0; color:inherit; font-size:13px}
+  .cmt{color:#7e8794}
+
+  .callout{background:#fff8e6; border:1px solid #f0e3b8; border-radius:10px; padding:14px 20px; margin:18px 0; font-size:15px}
+  .callout strong{color:#9a6b00}
+  .pocbox{background:var(--accent-soft); border:1px solid #cfe6da; border-radius:12px; padding:20px 24px; margin:20px 0}
+  .pocbox h3{margin-top:0; color:var(--accent)}
+
+  table{width:100%; border-collapse:collapse; font-size:14.5px; background:var(--card); border:1px solid var(--line); border-radius:10px; overflow:hidden; margin:16px 0}
+  th,td{padding:11px 14px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+  thead th{background:#f1efe9; font-weight:700; font-size:13px}
+  tbody tr:last-child td{border-bottom:none}
+
+  .refs{font-size:14.5px} .refs li{margin:9px 0}
+  .refs b{font-weight:700}
+  footer.foot{margin-top:50px; border-top:2px solid var(--line); padding-top:22px; color:var(--muted); font-size:13.5px}
+  .resultlink{display:inline-block; margin-top:6px; background:var(--accent); color:#fff!important; text-decoration:none; padding:10px 18px; border-radius:10px; font-weight:700; font-size:15px}
+
+  @media (max-width:640px){
+    nav.toc ol{columns:1} .vs,.grid4{grid-template-columns:1fr}
+    .wrap{padding:42px 18px 72px} .loop .ring{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="kicker">技术方向文档 · Technical Roadmap</p>
+    <h1>经验驱动的持续学习</h1>
+    <p class="sub">Agent 的下一个跃迁:从"记住"到"学会"——让 agent 用自己跑出来的经验,回炼自己的权重。附一个纯 Python、零依赖、可跑通的最小概念验证。</p>
+    <div class="meta">
+      <span class="tag">2026-05-27</span>
+      <span class="tag">STaR · Expert Iteration · RLVR</span>
+      <span class="tag alt">含可运行 PoC</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>目录</h2>
+    <ol>
+      <li><a href="#s0">核心论点</a></li>
+      <li><a href="#s1">现状与缺口</a></li>
+      <li><a href="#s2">核心闭环</a></li>
+      <li><a href="#s3">技术路线(分步)</a></li>
+      <li><a href="#s4">四道关</a></li>
+      <li><a href="#s5">概念验证 PoC</a></li>
+      <li><a href="#s6">从玩具到前沿</a></li>
+      <li><a href="#s7">谱系与参考</a></li>
+    </ol>
+  </nav>
+
+  <!-- 0 -->
+  <section id="s0">
+    <h2 class="sec"><span class="num">00</span>核心论点</h2>
+    <div class="thesis">
+      <p class="big">Hermes 这类 agent 的 skills / memory,本质是<em>"穷人版学习"</em>:因为在线改权重太贵,只能把经验写成 prompt 文本攒着。下一个风口,是把这个妥协干掉——<em>让经验直接变成训练信号,回炼模型本身。</em></p>
+    </div>
+    <p class="lead">三个判断撑起这个方向:</p>
+    <ul>
+      <li><strong>数据撞墙。</strong> 人类产出的优质文本快被训完了。下一代能力的燃料,只能来自 agent 与世界交互、自己产生的<strong>经验流</strong>(Silver &amp; Sutton《Era of Experience》, 2025)。</li>
+      <li><strong>它吃掉上一层。</strong> 写 <code>SKILL.md</code>、做向量检索,都是在"绕过"无法在线学习这件事。一旦"用 → 经验 → 回炼权重"的闭环又便宜又安全,prompt-memory / 技能市场会一夜变成过渡形态。</li>
+      <li><strong>它已被验证、但远未被做透。</strong> STaR、ReST、DeepSeek-R1、Absolute Zero 都是这个闭环的早期形态;它们证明"模型靠自己的正确经验自我提升"可行,但还卡在四道工程关上(见 §4)。</li>
+    </ul>
+    <blockquote>这不是又一个能 <code>npm install</code> 的工具,而是 agent 能力本身的下一级。它"高级",恰恰因为它还没被做透。</blockquote>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2 class="sec"><span class="num">01</span>现状与缺口:为什么 prompt-memory 是妥协</h2>
+    <p>今天所有"会成长"的 agent(Hermes 是代表),成长发生在<strong>权重之外</strong>:把经验写成文本,放进上下文或向量库,下次检索回来。模型的参数<strong>从头到尾冻结</strong>。这有三个根本天花板:</p>
+    <div class="vs">
+      <div class="col old">
+        <h4>权重之外(现状:RAG / Skills)</h4>
+        <ul>
+          <li>知识塞在上下文里,受<strong>上下文窗口</strong>硬约束,越攒越挤、越慢、越贵</li>
+          <li>是"查笔记",不是"内化技能"——每次都要重新读、重新推理</li>
+          <li>无法获得<strong>新的底层能力</strong>(笔记再多,不会让你算得更快)</li>
+          <li>跨任务的<strong>泛化</strong>靠检索命中,脆</li>
+        </ul>
+      </div>
+      <div class="col new">
+        <h4>权重之内(方向:Continual Learning)</h4>
+        <ul>
+          <li>经验被<strong>压进参数</strong>,不占运行时上下文</li>
+          <li>是"内化为肌肉记忆"——技能直接体现在前向计算里</li>
+          <li>能习得<strong>新能力</strong>,而不只是新事实</li>
+          <li>泛化来自参数空间的归纳,更稳</li>
+        </ul>
+      </div>
+    </div>
+    <p class="callout"><strong>类比:</strong> Hermes 是"抄笔记的学生",笔记越攒越厚,但脑子没变。经验驱动学习是"做完题把方法练进直觉"的学生——下次直接会。</p>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2 class="sec"><span class="num">02</span>核心闭环</h2>
+    <p>整个方向可以收敛成一个自我强化的循环。它在文献里有很多名字(STaR / Expert Iteration / ReST / RLVR),骨架是同一个:</p>
+    <div class="loop">
+      <div class="ring">
+        <div class="node">① 经验生成<small>对任务采样多条尝试</small></div>
+        <div class="arr">→</div>
+        <div class="node">② 自我评分<small>可验证奖励 / verifier</small></div>
+        <div class="arr">→</div>
+        <div class="node">③ 经验筛选<small>留下高奖励轨迹</small></div>
+        <div class="arr">→</div>
+        <div class="node">④ 回炼权重<small>在好经验上更新参数</small></div>
+        <div class="arr">→</div>
+        <div class="node">⑤ 评估<small>能力是否真提升</small></div>
+      </div>
+      <div class="back">⟲ 用更强的模型回到 ① —— 这一圈就是 <strong>专家迭代 (Expert Iteration)</strong>,每转一圈,模型变强、能解出之前解不出的题,经验质量随之上升,正反馈滚起来</div>
+    </div>
+    <p>关键洞察:<strong>训练信号不来自人类标注,而来自"可被验证的成功"。</strong> 模型只从<em>自己跑出来、且被判定为对</em>的经验里学。这正是"Era of Experience"的核心——燃料是自生经验,不是人类数据。当奖励可程序化验证时(数学、代码、游戏),这个循环可以完全无人类示范地自举。</p>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2 class="sec"><span class="num">03</span>技术路线(分步)</h2>
+    <p>下面 8 步既是方向的工程拆解,也是 §5 概念验证<strong>逐行对应</strong>实现的步骤。标 <span style="color:var(--accent2);font-weight:600">PoC</span> 的步骤在本仓库已真实 build 并跑通。</p>
+    <ol class="steps">
+      <li><b>任务环境 + 可验证奖励</b>定义一个有<strong>客观正误</strong>的任务族,奖励能被程序判定(无需人标)。这是整个闭环的地基——没有可信奖励,自学习会学歪。<span class="impl">PoC:给定一组数字与目标值,为每个数字选 ± 号使总和命中目标(±子集和推理);奖励 = 是否命中。</span></li>
+      <li><b>策略模型</b>一个会"尝试"的模型,把任务输入映射到动作分布。后续所有更新改的就是它的权重。<span class="impl">PoC:从零手写的两层 MLP(纯 Python / stdlib),含前向 + 反向传播,输出每个数字取正号的概率。</span></li>
+      <li><b>经验生成(rollout)</b>对每道题<strong>带温度采样 K 条</strong>尝试,制造多样化轨迹——靠多样性撞出正确解。<span class="impl">PoC:每题按当前策略采样 K 个符号向量。</span></li>
+      <li><b>自我评分</b>用 §1 的验证器给每条轨迹打分。<strong>不依赖任何人类标签。</strong><span class="impl">PoC:计算带符号求和,命中目标→奖励 1,否则 0。</span></li>
+      <li><b>经验筛选(rejection sampling)</b>只保留高奖励轨迹,丢掉失败的。被保留的就是模型<em>自己造出来的训练集</em>。<span class="impl">PoC:保留奖励 = 1 的 (题, 正确符号向量) 作为本轮训练数据。</span></li>
+      <li><b>回炼权重</b>在筛出的成功经验上做梯度更新(最简单形态 = 对成功轨迹做监督模仿,即 rejection-sampling fine-tuning)。<span class="impl">PoC:对成功轨迹做交叉熵 + SGD,真实更新 MLP 权重。</span></li>
+      <li><b>专家迭代外循环</b>用更新后的模型回到第 3 步,反复多轮;每轮在<strong>留出测试集</strong>上量成功率。<span class="impl">PoC:多轮迭代,每轮记录 held-out 成功率,画成学习曲线。</span></li>
+      <li><b>度量与归因</b>不只看分数涨没涨,还要证明:(a) 在<strong>没见过的题</strong>上也涨(真泛化,非记忆);(b) 全程<strong>零人类示范</strong>。<span class="impl">PoC:训练/测试分布隔离;报告含泛化间隙与"无人类数据"声明。</span></li>
+    </ol>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2 class="sec"><span class="num">04</span>四道关:为什么还没被做透</h2>
+    <p>玩具能跑通,真正搬到生产级大模型上,卡在这四个还没被彻底解决的硬问题。谁趟过去,谁定义下一个时代。</p>
+    <div class="grid4">
+      <div class="prob">
+        <h4>① 灾难性遗忘</h4>
+        <p>在线更新权重学了新技能,常常把旧能力洗掉。持续学习最古老的拦路虎。</p>
+        <p class="fix"><b>缓解:</b> 经验回放 / 旧数据混训、EWC 等正则、低秩适配(LoRA)只动小部分参数、外挂记忆 + 偶发蒸馏。</p>
+      </div>
+      <div class="prob">
+        <h4>② 开放任务的奖励</h4>
+        <p>数学/代码能程序验证,但"写了封好邮件""这个设计好不好"没有清晰 reward。可验证奖励(RLVR)只覆盖了世界的一角。</p>
+        <p class="fix"><b>缓解:</b> 奖励模型 / LLM-as-judge、可验证子任务拆解、过程奖励(PRM)、自洽性投票作弱信号。</p>
+      </div>
+      <div class="prob">
+        <h4>③ 自我改进的对齐与安全</h4>
+        <p>一个会改自己权重的系统,正反馈也可能滚向奖励黑客、能力失控或价值漂移。"它改自己,你还控得住吗?"</p>
+        <p class="fix"><b>缓解:</b> 沙箱化 rollout、宪法式约束、人在环 gate、对每轮 checkpoint 做对齐评测与可回滚。</p>
+      </div>
+      <div class="prob">
+        <h4>④ 成本</h4>
+        <p>"采样 K 条 + 频繁回炼权重"比一次推理贵几个数量级。要让闭环经济上跑得动。</p>
+        <p class="fix"><b>缓解:</b> LoRA / 部分微调、异步离线训练、经验去重与课程化、把强模型经验蒸馏进小模型。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2 class="sec"><span class="num">05</span>概念验证(PoC):亲手跑通这一圈</h2>
+    <div class="pocbox">
+      <h3>我们实际 build 了什么</h3>
+      <p>一个 <strong>纯 Python、零第三方依赖</strong> 的最小系统,把 §3 的八步完整跑一遍:一个从零手写的策略网络,在一个可验证的推理任务上,<strong>只靠自己跑出来的正确经验</strong>反复回炼自己的权重,并在<strong>没见过的题</strong>上越做越好——全程没有一条人类示范。</p>
+      <p style="margin-bottom:0">选这个任务(±符号凑目标值)是刻意的:它有客观正误(地基稳)、动作空间小到 CPU 几秒能收敛(可靠出结果)、又是真"推理"而非死记(能展示泛化)。框架越薄,<strong>每一次权重更新越透明</strong>——这正是概念验证要的。</p>
+    </div>
+    <h3>核心循环(对应 §3 第 3–6 步)</h3>
+    <pre><code><span class="cmt"># 每一轮专家迭代:用→评→筛→炼</span>
+for it in range(rounds):
+    data = []
+    for prob in train_problems:                <span class="cmt"># ① 经验生成</span>
+        for _ in range(K):
+            signs = policy.sample(prob)         <span class="cmt">#   采样一条尝试</span>
+            if reward(prob, signs) == 1:        <span class="cmt"># ② 自我评分 + ③ 筛选</span>
+                data.append((prob, signs))      <span class="cmt">#   只留自己造出来的正确经验</span>
+    policy.fit(data)                            <span class="cmt"># ④ 回炼权重(真实 SGD)</span>
+    acc = evaluate(policy, heldout_problems)    <span class="cmt"># ⑤ 在没见过的题上评估</span></code></pre>
+    <p>运行方式:<code>python3 selflearn/train.py</code>。它会打印每轮的 held-out 成功率,并生成一份带学习曲线(纯 Python 手绘 SVG,无 matplotlib)的结果页 <code>selflearn/results.html</code>。</p>
+    <h3>本次运行结果(真实数字)</h3>
+    <p>已在本机跑通(纯 Python,~28 秒,随机种子 7)。在 700 道训练题 + 300 道<strong>从未训练过</strong>的留出题上,跑 28 轮专家迭代:</p>
+    <table>
+      <thead><tr><th>指标</th><th>结果</th><th>含义</th></tr></thead>
+      <tbody>
+        <tr><td>留出集成功率</td><td><strong>3.3% → 50.7%</strong>(×15)</td><td>对没见过的题,从随机水平爬到一半以上</td></tr>
+        <tr><td>泛化间隙(训练−测试)</td><td><strong>+3.7%</strong></td><td>训练/测试几乎贴合 → 学到的是技能,不是死记</td></tr>
+        <tr><td>人类示范条数</td><td><strong>0</strong></td><td>没有任何人给过答案</td></tr>
+        <tr><td>自生成经验条数</td><td><strong>18,638</strong></td><td>全部能力都来自它自己跑对的经验</td></tr>
+      </tbody>
+    </table>
+    <p>关键不是 50% 这个绝对值(greedy 解码 + 受限状态特征本就有上限),而是:<strong>一条只靠自身经验、零人类数据驱动的曲线,真的把"没见过的题"的成功率抬高了一个数量级</strong>——这就是 §0 论点在最小尺度上的实证。</p>
+    <a class="resultlink" href="selflearn/results.html">▶ 打开学习曲线与完整结果页 →</a>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2 class="sec"><span class="num">06</span>从玩具到前沿:同一个闭环如何放大</h2>
+    <p>PoC 里的 MLP + ±符号任务,和实验室里让模型学会数学推理的系统,<strong>是同一个循环、不同尺度</strong>。沿这条线往上是:</p>
+    <table>
+      <thead><tr><th>阶段</th><th>策略</th><th>任务 / 奖励</th><th>代表工作</th></tr></thead>
+      <tbody>
+        <tr><td>本 PoC</td><td>手写 MLP</td><td>±符号凑目标 / 可验证</td><td>STaR 的最小骨架</td></tr>
+        <tr><td>自生理由微调</td><td>LLM</td><td>问答带 rationale / 答案对错</td><td>STaR、ReST-EM</td></tr>
+        <tr><td>可验证奖励 RL</td><td>LLM</td><td>数学 / 代码 / 单测通过</td><td>RLVR(Tülu 3)、DeepSeek-R1</td></tr>
+        <tr><td>自造课程 / 自博弈</td><td>LLM</td><td>模型自己出题再自己解</td><td>Absolute Zero Reasoner</td></tr>
+        <tr><td>开放世界终身学习</td><td>LLM + 环境</td><td>长程交互、技能库自增长</td><td>Voyager(Minecraft)</td></tr>
+      </tbody>
+    </table>
+    <p>再上面,就是把"奖励"从可程序验证扩展到开放任务(§4 ②)、把"在线改权重"做到既安全又便宜(§4 ①③④)。那一步迈过去,Hermes 式的"抄笔记"范式就被超越了。</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2 class="sec"><span class="num">07</span>谱系与参考</h2>
+    <ul class="refs">
+      <li><b>Era of Experience</b> — D. Silver &amp; R. Sutton, 2025. 核心宣言:下一代能力来自 agent 自生经验流,而非人类数据。本方向的纲领。</li>
+      <li><b>STaR: Self-Taught Reasoner</b> — Zelikman et al., 2022. 模型生成理由 → 留下导出正确答案的理由 → 拿去微调自己。本 PoC 的直接原型。</li>
+      <li><b>Expert Iteration</b> — Anthony et al., 2017. "搜索造数据 → 训练策略 → 更强的策略再搜索"的专家迭代框架(AlphaZero 谱系)。</li>
+      <li><b>ReST / ReST-EM</b> — Gulcehre et al., 2023;Singh et al., 2023. 把"生成-筛选-再训练"形式化为可多轮迭代的自训练。</li>
+      <li><b>RLVR / Tülu 3</b> — Lambert et al., 2024. 以可验证奖励(对错可判定)做 RL,绕开奖励模型噪声。</li>
+      <li><b>DeepSeek-R1</b> — 2025. 大规模可验证奖励 RL 自发涌现长链推理,印证闭环在前沿尺度成立。</li>
+      <li><b>Absolute Zero Reasoner</b> — Zhao et al., 2025. 模型<em>自己出题、自己验证、自己训练</em>,零外部数据的自博弈式推理学习。</li>
+      <li><b>Voyager</b> — Wang et al., 2023. Minecraft 里 LLM agent 持续把技能写进可复用库的终身学习(也是 Hermes Skills 的思想源头之一)。</li>
+      <li><b>Generative Agents</b> — Park et al., 2023. 记忆-反思-规划的 agent 社会,记忆驱动行为的早期范式。</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>方向文档 · 生成于 2026-05-27 · 论点为作者判断,参考文献为该方向公认代表作(具体发表细节以原文为准)。配套可运行 PoC 见 <code>selflearn/</code>。</p>
+  </footer>
+
+</div>
+</body>
+</html>
